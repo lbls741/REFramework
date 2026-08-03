@@ -26,22 +26,6 @@ endif()
 
 # Options
 option(DEVELOPER_MODE "" ON)
-option(REF_BUILD_RE2_SDK "" OFF)
-option(REF_BUILD_RE2_TDB66SDK "" OFF)
-option(REF_BUILD_RE3_SDK "" OFF)
-option(REF_BUILD_RE3_TDB67SDK "" OFF)
-option(REF_BUILD_RE4_SDK "" OFF)
-option(REF_BUILD_RE7_SDK "" OFF)
-option(REF_BUILD_RE7_TDB49SDK "" OFF)
-option(REF_BUILD_RE8_SDK "" OFF)
-option(REF_BUILD_DMC5_SDK "" OFF)
-option(REF_BUILD_MHRISE_SDK "" OFF)
-option(REF_BUILD_SF6_SDK "" OFF)
-option(REF_BUILD_DD2_SDK "" OFF)
-option(REF_BUILD_MHWILDS_SDK "" OFF)
-option(REF_BUILD_MHSTORIES3_SDK "" OFF)
-option(REF_BUILD_RE9_SDK "" OFF)
-option(REF_BUILD_PRAGMATA_SDK "" OFF)
 option(REF_BUILD_FRAMEWORK "" ON)
 option(REF_BUILD_DEPENDENCIES "" ON)
 
@@ -18384,9 +18368,12 @@ if(REF_BUILD_PRAGMATA_SDK OR REF_BUILD_FRAMEWORK) # build-pragmata-sdk
 		cmake.toml
 		"shared/sdk/Application.cpp"
 		"shared/sdk/Application.hpp"
+		"shared/sdk/CameraSystemDispatch.hpp"
 		"shared/sdk/Enums_Internal.hpp"
 		"shared/sdk/GUIPrimitiveSystem.cpp"
 		"shared/sdk/GUIPrimitiveSystem.hpp"
+		"shared/sdk/GameIdentity.cpp"
+		"shared/sdk/GameIdentity.hpp"
 		"shared/sdk/ManagedObject.cpp"
 		"shared/sdk/ManagedObject.hpp"
 		"shared/sdk/Math.hpp"
@@ -18411,6 +18398,7 @@ if(REF_BUILD_PRAGMATA_SDK OR REF_BUILD_FRAMEWORK) # build-pragmata-sdk
 		"shared/sdk/REManagedObject.hpp"
 		"shared/sdk/REMath.hpp"
 		"shared/sdk/RENativeArray.hpp"
+		"shared/sdk/REObjectInfo.cpp"
 		"shared/sdk/REString.hpp"
 		"shared/sdk/RETransform.cpp"
 		"shared/sdk/RETransform.hpp"
@@ -18419,8 +18407,10 @@ if(REF_BUILD_PRAGMATA_SDK OR REF_BUILD_FRAMEWORK) # build-pragmata-sdk
 		"shared/sdk/RETypeCLR.hpp"
 		"shared/sdk/RETypeDB.cpp"
 		"shared/sdk/RETypeDB.hpp"
+		"shared/sdk/RETypeDefDispatch.hpp"
 		"shared/sdk/RETypeDefinition.cpp"
 		"shared/sdk/RETypeDefinition.hpp"
+		"shared/sdk/RETypeLayouts.hpp"
 		"shared/sdk/RETypes.cpp"
 		"shared/sdk/RETypes.hpp"
 		"shared/sdk/REVTableHook.cpp"
@@ -18441,6 +18431,7 @@ if(REF_BUILD_PRAGMATA_SDK OR REF_BUILD_FRAMEWORK) # build-pragmata-sdk
 		"shared/sdk/ReClass_Internal_RE8.hpp"
 		"shared/sdk/ReClass_Internal_RE9.hpp"
 		"shared/sdk/ReClass_Internal_SF6.hpp"
+		"shared/sdk/ReClass_LooseTextureLoader_Internal.hpp"
 		"shared/sdk/Renderer.cpp"
 		"shared/sdk/Renderer.hpp"
 		"shared/sdk/ResourceManager.cpp"
@@ -18455,6 +18446,7 @@ if(REF_BUILD_PRAGMATA_SDK OR REF_BUILD_FRAMEWORK) # build-pragmata-sdk
 		"shared/sdk/SystemArray.cpp"
 		"shared/sdk/SystemArray.hpp"
 		"shared/sdk/TDBVer.hpp"
+		"shared/sdk/ViaDispatch.hpp"
 		"shared/sdk/helpers/NativeObject.cpp"
 		"shared/sdk/helpers/NativeObject.hpp"
 		"shared/sdk/intrusive_ptr.hpp"
@@ -19326,46 +19318,53 @@ if(REF_BUILD_PRAGMATA_SDK OR REF_BUILD_FRAMEWORK) # build-pragmata-sdk
 		"shared/sdk/resources/MasterMaterialResource.hpp"
 		"shared/sdk/resources/ShaderResource.cpp"
 		"shared/sdk/resources/ShaderResource.hpp"
+		"shared/sdk/types/REClassInfo.hpp"
+		"shared/sdk/types/REComponent.hpp"
+		"shared/sdk/types/REGameObject.hpp"
+		"shared/sdk/types/REManagedObject.hpp"
+		"shared/sdk/types/REObject.hpp"
+		"shared/sdk/types/REObjectInfo.hpp"
+		"shared/sdk/types/REReflection.hpp"
+		"shared/sdk/types/RETransform.hpp"
+		"shared/sdk/types/REType.hpp"
 	)
 
-	add_library(PRAGMATASDK STATIC)
+	add_library(REFrameworkSDK STATIC)
 
-	target_sources(PRAGMATASDK PRIVATE ${PRAGMATASDK_SOURCES})
-	source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${PRAGMATASDK_SOURCES})
+	target_sources(REFrameworkSDK PRIVATE ${REFrameworkSDK_SOURCES})
+	source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${REFrameworkSDK_SOURCES})
 
-	target_compile_features(PRAGMATASDK PUBLIC
+	target_compile_definitions(REFrameworkSDK PUBLIC
+		REFRAMEWORK_UNIVERSAL
+	)
+
+	target_compile_features(REFrameworkSDK PUBLIC
 		cxx_std_23
 	)
 
-	target_compile_options(PRAGMATASDK PUBLIC
+	target_compile_options(REFrameworkSDK PUBLIC
 		"/EHa"
 	)
 
-	target_include_directories(PRAGMATASDK PUBLIC
+	target_include_directories(REFrameworkSDK PUBLIC
 		"shared/"
 		"include/"
 	)
 
-	target_link_libraries(PRAGMATASDK PUBLIC
+	target_link_libraries(REFrameworkSDK PUBLIC
 		glm_static
 		spdlog
 	)
 
-	target_link_libraries(PRAGMATASDK PRIVATE
+	target_link_libraries(REFrameworkSDK PRIVATE
 		utility
 	)
 
-	target_compile_definitions(PRAGMATASDK PUBLIC
-		PRAGMATA
-		REENGINE_PACKED
-		REENGINE_AT
-	)
-
 endif()
-# Target: PRAGMATA
+# Target: REFramework
 if(REF_BUILD_FRAMEWORK AND CMAKE_SIZEOF_VOID_P EQUAL 8) # build-framework
-	set(CMKR_TARGET PRAGMATA)
-	set(PRAGMATA_SOURCES
+	set(CMKR_TARGET REFramework)
+	set(REFramework_SOURCES
 		cmake.toml
 		"src/D3D11Hook.cpp"
 		"src/D3D11Hook.hpp"
@@ -19373,6 +19372,7 @@ if(REF_BUILD_FRAMEWORK AND CMAKE_SIZEOF_VOID_P EQUAL 8) # build-framework
 		"src/D3D12Hook.hpp"
 		"src/DInputHook.cpp"
 		"src/DInputHook.hpp"
+		"src/DisasmUtils.hpp"
 		"src/ExceptionHandler.cpp"
 		"src/ExceptionHandler.hpp"
 		"src/Genny.hpp"
@@ -19415,6 +19415,8 @@ if(REF_BUILD_FRAMEWORK AND CMAKE_SIZEOF_VOID_P EQUAL 8) # build-framework
 		"src/mods/IntegrityCheckBypass.hpp"
 		"src/mods/LooseFileLoader.cpp"
 		"src/mods/LooseFileLoader.hpp"
+		"src/mods/LooseTextureLoader.cpp"
+		"src/mods/LooseTextureLoader.hpp"
 		"src/mods/ManualFlashlight.cpp"
 		"src/mods/ManualFlashlight.hpp"
 		"src/mods/MethodDatabase.cpp"
@@ -19485,47 +19487,46 @@ if(REF_BUILD_FRAMEWORK AND CMAKE_SIZEOF_VOID_P EQUAL 8) # build-framework
 		"src/utility/ImGui.hpp"
 	)
 
-	add_library(PRAGMATA SHARED)
+	add_library(REFramework SHARED)
 
-	target_sources(PRAGMATA PRIVATE ${PRAGMATA_SOURCES})
-	source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${PRAGMATA_SOURCES})
+	target_sources(REFramework PRIVATE ${REFramework_SOURCES})
+	source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${REFramework_SOURCES})
 
-	target_compile_definitions(PRAGMATA PUBLIC
-		${CMKR_TARGET}
+	target_compile_definitions(REFramework PUBLIC
+		REFRAMEWORK_UNIVERSAL
 		REFRAMEWORK_EXPORTS
-		"REFRAMEWORK_GAME_NAME=\"${CMKR_TARGET}\""
 		CIMGUI_VARGS0
 	)
 
 	if(DEVELOPER_MODE) # developer-mode-cond
-		target_compile_definitions(PRAGMATA PUBLIC
+		target_compile_definitions(REFramework PUBLIC
 			DEVELOPER
 		)
 	endif()
 
-	target_compile_features(PRAGMATA PUBLIC
+	target_compile_features(REFramework PUBLIC
 		cxx_std_23
 	)
 
-	target_compile_options(PRAGMATA PUBLIC
+	target_compile_options(REFramework PUBLIC
 		"/GS-"
 		"/bigobj"
 		"/EHa"
 	)
 
-	target_include_directories(PRAGMATA PUBLIC
+	target_include_directories(REFramework PUBLIC
 		"shared/"
 		"src/"
 		"include/"
 		"${OPENXR_SOURCE_DIR}/src"
 	)
 
-	target_link_directories(PRAGMATA PUBLIC
+	target_link_directories(REFramework PUBLIC
 		"dependencies/openvr/lib/win64/"
 	)
 
-	target_link_libraries(PRAGMATA PUBLIC
-		${CMKR_TARGET}SDK
+	target_link_libraries(REFramework PUBLIC
+		REFrameworkSDK
 		utility
 		asmjit::asmjit
 		nlohmann_json
@@ -19547,27 +19548,27 @@ if(REF_BUILD_FRAMEWORK AND CMAKE_SIZEOF_VOID_P EQUAL 8) # build-framework
 		pdperfmod
 	)
 
-	set_target_properties(PRAGMATA PROPERTIES
+	set_target_properties(REFramework PROPERTIES
 		OUTPUT_NAME
 			dinput8
 		LINK_FLAGS
 			"/DELAYLOAD:openvr_api.dll /DELAYLOAD:openxr_loader.dll /DELAYLOAD:PDPerfPlugin.dll /DELAYLOAD:d3d11.dll /DELAYLOAD:d3d12.dll /DELAYLOAD:D3DCOMPILER_47.dll"
 		RUNTIME_OUTPUT_DIRECTORY_RELEASE
-			"${CMAKE_BINARY_DIR}/bin/${CMKR_TARGET}"
+			"${CMAKE_BINARY_DIR}/bin/REFramework"
 		RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO
-			"${CMAKE_BINARY_DIR}/bin/${CMKR_TARGET}"
+			"${CMAKE_BINARY_DIR}/bin/REFramework"
 		LIBRARY_OUTPUT_DIRECTORY_RELEASE
-			"${CMAKE_BINARY_DIR}/lib/${CMKR_TARGET}"
+			"${CMAKE_BINARY_DIR}/lib/REFramework"
 		LIBRARY_OUTPUT_DIRECTORY_RELWITHDEBINFO
-			"${CMAKE_BINARY_DIR}/lib/${CMKR_TARGET}"
+			"${CMAKE_BINARY_DIR}/lib/REFramework"
 		ARCHIVE_OUTPUT_DIRECTORY_RELEASE
-			"${CMAKE_BINARY_DIR}/lib/${CMKR_TARGET}"
+			"${CMAKE_BINARY_DIR}/lib/REFramework"
 		ARCHIVE_OUTPUT_DIRECTORY_RELWITHDEBINFO
-			"${CMAKE_BINARY_DIR}/lib/${CMKR_TARGET}"
+			"${CMAKE_BINARY_DIR}/lib/REFramework"
 	)
 
 	add_custom_command(
-	    TARGET ${CMKR_TARGET} PRE_BUILD
+	    TARGET REFramework PRE_BUILD
 	    COMMAND ${CMAKE_COMMAND} -E echo "Generating commit hash..."
 	    COMMAND ${CMAKE_COMMAND} -E chdir ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/MakeCommitHash.bat
 	)
