@@ -65,6 +65,15 @@ tag = "2a706fd2ba355808cada31ac1eed8ce28caa6b37"
 git = "https://github.com/KhronosGroup/OpenXR-SDK"
 tag = "458984d7f59d1ae6dc1b597d94b02e4f7132eaba"
 
+[target.pdperfmod]
+type = "shared"
+include-directories = ["dependencies/pd-perfmod/include"]
+sources = ["dependencies/pd-perfmod/dummy/**.cpp"]
+condition = "build-framework-dependencies"
+
+[target.pdperfmod.properties]
+OUTPUT_NAME = "PDPerfPlugin"
+
 [fetch-content.directxtk]
 git = "https://github.com/microsoft/DirectXTK"
 tag = "f5026eb34e7053b1aff325d38db107703f394974"
@@ -243,7 +252,8 @@ link-libraries = [
     "openxr_loader",
     "delayimp",
     "DirectXTK",
-    "DirectXTK12"
+    "DirectXTK12",
+    "pdperfmod"
 ]
 cmake-before="""
 """
@@ -257,13 +267,142 @@ add_custom_command(
 
 [target.REFramework.properties]
 OUTPUT_NAME = "dinput8"
-LINK_FLAGS = "/DELAYLOAD:openvr_api.dll /DELAYLOAD:openxr_loader.dll /DELAYLOAD:d3d11.dll /DELAYLOAD:d3d12.dll /DELAYLOAD:D3DCOMPILER_47.dll"
-RUNTIME_OUTPUT_DIRECTORY_RELEASE = "${CMAKE_BINARY_DIR}/bin/REFramework"
-RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO = "${CMAKE_BINARY_DIR}/bin/REFramework"
-LIBRARY_OUTPUT_DIRECTORY_RELEASE = "${CMAKE_BINARY_DIR}/lib/REFramework"
-LIBRARY_OUTPUT_DIRECTORY_RELWITHDEBINFO = "${CMAKE_BINARY_DIR}/lib/REFramework"
-ARCHIVE_OUTPUT_DIRECTORY_RELEASE = "${CMAKE_BINARY_DIR}/lib/REFramework"
-ARCHIVE_OUTPUT_DIRECTORY_RELWITHDEBINFO = "${CMAKE_BINARY_DIR}/lib/REFramework"
+LINK_FLAGS = "/DELAYLOAD:openvr_api.dll /DELAYLOAD:openxr_loader.dll /DELAYLOAD:PDPerfPlugin.dll /DELAYLOAD:d3d11.dll /DELAYLOAD:d3d12.dll /DELAYLOAD:D3DCOMPILER_47.dll"
+RUNTIME_OUTPUT_DIRECTORY_RELEASE = "${CMAKE_BINARY_DIR}/bin/${CMKR_TARGET}"
+RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO = "${CMAKE_BINARY_DIR}/bin/${CMKR_TARGET}"
+LIBRARY_OUTPUT_DIRECTORY_RELEASE = "${CMAKE_BINARY_DIR}/lib/${CMKR_TARGET}"
+LIBRARY_OUTPUT_DIRECTORY_RELWITHDEBINFO = "${CMAKE_BINARY_DIR}/lib/${CMKR_TARGET}"
+ARCHIVE_OUTPUT_DIRECTORY_RELEASE = "${CMAKE_BINARY_DIR}/lib/${CMKR_TARGET}"
+ARCHIVE_OUTPUT_DIRECTORY_RELWITHDEBINFO = "${CMAKE_BINARY_DIR}/lib/${CMKR_TARGET}"
+# VS_GLOBAL_ResolveNuGetPackages = "false"
+
+[target.RE2SDK]
+type = "sdk"
+compile-definitions = ["RE2"]
+condition = "build-re2-sdk"
+
+[target.RE2_TDB66SDK]
+type = "sdk"
+compile-definitions = ["RE2", "RE2_TDB66"]
+condition = "build-re2tdb66-sdk"
+
+[target.RE2]
+type = "game"
+
+[target.RE2_TDB66]
+type = "game"
+
+[target.RE3SDK]
+type = "sdk"
+compile-definitions = ["RE3"]
+condition = "build-re3-sdk"
+
+[target.RE3_TDB67SDK]
+type = "sdk"
+compile-definitions = ["RE3", "RE3_TDB67"]
+condition = "build-re3tdb67-sdk"
+
+[target.RE3]
+type = "game"
+
+[target.RE3_TDB67]
+type = "game"
+
+[target.RE4]
+type = "game"
+
+[target.RE4SDK]
+type = "sdk"
+compile-definitions = ["RE4", "REENGINE_PACKED", "REENGINE_AT"]
+condition = "build-re4-sdk"
+
+[target.RE7SDK]
+type = "sdk"
+compile-definitions = ["RE7"]
+condition = "build-re7-sdk"
+
+[target.RE7_TDB49SDK]
+type = "sdk"
+compile-definitions = ["RE7", "RE7_TDB49"]
+condition = "build-re7tdb49-sdk"
+
+[target.RE7]
+type = "game"
+
+[target.RE7_TDB49]
+type = "game"
+
+[target.RE8SDK]
+type = "sdk"
+compile-definitions = ["RE8", "REENGINE_PACKED", "REENGINE_AT"]
+condition = "build-re8-sdk"
+
+[target.RE8]
+type = "game"
+
+[target.DMC5SDK]
+type = "sdk"
+compile-definitions = ["DMC5"]
+condition = "build-dmc5-sdk"
+
+[target.DMC5]
+type = "game"
+
+[target.MHRISESDK]
+type = "sdk"
+compile-definitions = ["MHRISE", "REENGINE_PACKED", "REENGINE_AT"]
+condition = "build-mhrise-sdk"
+
+[target.MHRISE]
+type = "game"
+
+[target.SF6SDK]
+type = "sdk"
+compile-definitions = ["SF6", "REENGINE_PACKED", "REENGINE_AT"]
+condition = "build-sf6-sdk"
+
+[target.SF6]
+type = "game"
+
+[target.DD2SDK]
+type = "sdk"
+compile-definitions = ["DD2", "REENGINE_PACKED", "REENGINE_AT"]
+condition = "build-dd2-sdk"
+
+[target.DD2]
+type = "game"
+
+[target.MHWILDSSDK]
+type = "sdk"
+compile-definitions = ["MHWILDS", "REENGINE_PACKED", "REENGINE_AT"]
+condition = "build-mhwilds-sdk"
+
+[target.MHWILDS]
+type = "game"
+
+[target.MHSTORIES3SDK]
+type = "sdk"
+compile-definitions = ["MHSTORIES3", "REENGINE_PACKED", "REENGINE_AT"]
+condition = "build-mhstories3-sdk"
+
+[target.MHSTORIES3]
+type = "game"
+
+[target.RE9SDK]
+type = "sdk"
+compile-definitions = ["RE9", "REENGINE_PACKED", "REENGINE_AT"]
+condition = "build-re9-sdk"
+
+[target.RE9]
+type = "game"
+
+[target.PRAGMATASDK]
+type = "sdk"
+compile-definitions = ["PRAGMATA", "REENGINE_PACKED", "REENGINE_AT"]
+condition = "build-pragmata-sdk"
+
+[target.PRAGMATA]
+type = "game"
 
 [template.plugin]
 type = "shared"

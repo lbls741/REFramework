@@ -781,24 +781,10 @@ void RenderContext::copy_texture(Texture* dest, Texture* src, Fence& fence) {
     return;
 #else*/
 
-    // Two implementations depending on TDB version: the legacy (<82) form takes
-    // a single source/dest pair; the modern (>=82) form takes per-texture subresource
-    // indices. They resolve to different native functions with different signatures,
-    // so in universal builds we dispatch at runtime but both branches must compile.
-#if defined(REFRAMEWORK_UNIVERSAL) || TDB_VER < 82
-    auto copy_legacy = [&]() {
-        using CopyTexFn = void (*)(RenderContext*, Texture*, Texture*, Fence&);
-        static auto func = []() -> CopyTexFn {
-            spdlog::info("Searching for RenderContext::copy_texture");
-
-            std::vector<std::string> string_choices {
-            };
-            if (sdk::GameIdentity::get().tdb_ver() < 73) {
-                string_choices.push_back("InterleaveNormalDepthHalfWithoutGBuffer");
-            }
-            string_choices.push_back("opyImage");
-            string_choices.push_back("CopyImage");
-            {
+#if TDB_VER < 82
+    using CopyTexFn = void (*)(RenderContext*, Texture*, Texture*, Fence&);
+    static auto func = []() -> CopyTexFn {
+        spdlog::info("Searching for RenderContext::copy_texture");
 
             const auto game = utility::get_executable();
 
@@ -880,18 +866,36 @@ void RenderContext::copy_texture(Texture* dest, Texture* src, Fence& fence) {
             return (CopyTexFn)*fn_start;
         }();
 
-        if (func != nullptr) {
-            // src, src_subresource, dst, dst_subresource, fence
-            func(this, src, -1, dest, -1, fence);
-        }
-    };
-#endif
+    func(this, dest, src, fence);
+#else
+    using CopyTexFn = void (*)(RenderContext*, Texture*, int32_t, Texture*, int32_t, Fence&);
+    static auto func = []() -> CopyTexFn {
+        spdlog::info("Searching for RenderContext::copy_texture (>= TDB82)");
 
-    if (sdk::GameIdentity::get().tdb_ver() < 82) {
-        copy_legacy();
-    } else {
-        copy_modern();
-    }
+        const auto game = utility::get_executable();
+        // constants 0x301 (the typeid 1 or'd with something) 0x36, 0x3f, 0x2a.
+        const auto mid_result = utility::scan(game, "01 03 00 00 *[64] 36 *[32] 3f *[32] 2a");
+
+        if (!mid_result) {
+            spdlog::error("Failed to find copy_texture (>= TDB82)");
+            return nullptr;
+        }
+
+        const auto fn_start = utility::find_function_start_unwind(*mid_result);
+
+        if (!fn_start) {
+            spdlog::error("Failed to find copy_texture function start (>= TDB82)");
+            return nullptr;
+        }
+
+        spdlog::info("Found copy_texture (>= TDB82) at {:x}", *fn_start);
+
+        return (CopyTexFn)*fn_start;
+    }();
+
+    // src, src_subresource, dst, dst_subresource, fence
+    func(this, src, -1, dest, -1, fence);
+#endif
 //#endif
 }
 
